@@ -46,6 +46,6 @@ python app.py
 
 ## Credits
 
-Team project by Rahaf Ehab, Rana Yasser, Mahmoud Khamis Bilal, Ahmed Amr Saleh Khalifa, Hazem Mahmoud Abdelsalam and Badr Ahmed.
+Team project by Badr Ahmed Taha, Hazem Mahmoud Abdelsalam, Mahmoud Khamis Bilal, Ahmed Amr Saleh Khalifa, Rahaf Ehab and Rana Yasser.
 
 A teammate's copy of the same project is at [Haz3m-m7hmoud/PolicyPulse-GDPR-RAG](https://github.com/Haz3m-m7hmoud/PolicyPulse-GDPR-RAG).
