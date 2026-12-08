@@ -1,8 +1,3 @@
-!pip install -qU langchain langchain-groq langchain-community langchain-text-splitters langchain-huggingface chromadb pypdf sentence-transformers gradio
-
-
-%%writefile app.py
-
 import gradio as gr
 import os
 
@@ -17,7 +12,7 @@ from langchain_core.output_parsers import StrOutputParser
 
 
 
-GROQ_API_KEY = ""
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 
 
 
@@ -382,4 +377,3 @@ demo.launch(share=True)
 
 
 
-!python app.py

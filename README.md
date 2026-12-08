@@ -1,61 +1,51 @@
-# PolicyPulse — GDPR RAG Assistant
+# PolicyPulse: GDPR RAG Assistant
 
-PolicyPulse is a Retrieval-Augmented Generation (RAG) system that allows users to upload GDPR PDF documents and ask natural language questions to receive accurate, context-based answers.
+PolicyPulse answers questions about GDPR documents. You upload a PDF, ask a question in plain English, and get an answer built only from that document, the passages the answer came from, and a second check that marks the answer VERIFIED or WARNING.
 
-The system is designed to ensure grounded and explainable responses by combining document retrieval with large language models.
+Team project. Built with Python, LangChain, ChromaDB, HuggingFace embeddings, Groq LLaMA 3.3 70B and Gradio.
 
----
+## How it works
 
-## Features
+1. The PDF is loaded with PyPDFLoader.
+2. The text is split into chunks of 500 tokens with 50 tokens of overlap. Each chunk keeps its chunk id and page number.
+3. Chunks are embedded with `all-MiniLM-L6-v2` and stored in ChromaDB with cosine distance.
+4. The question is embedded and the 5 closest chunks are retrieved. Duplicate chunks are dropped, and any chunk below 0.5 cosine similarity is filtered out. If nothing passes, the app answers "No strongly relevant GDPR text found" instead of guessing.
+5. Groq `llama-3.3-70b-versatile` at temperature 0 writes the answer, with instructions to use only the retrieved context and to cite only article numbers that appear in it.
+6. A second LLM call checks the answer against the same context and returns `VERIFIED` (fully supported) or `WARNING` (possible hallucination).
+7. The interface shows the answer, the verification status, and every retrieved chunk with its page number and cosine similarity.
 
-- Upload and process GDPR PDF documents
-- Token-based chunking for efficient context handling
-- Semantic search using embeddings and ChromaDB
-- MMR-based retrieval for relevant and diverse results
-- RAG pipeline using Groq LLM (LLaMA 3.3 70B)
-- Fact-checking layer to validate generated answers
-- Response verification system:
-  - VERIFIED → supported by retrieved context
-  - WARNING → potential hallucination detected
-  - NOT FOUND → insufficient relevant context
-- Display of retrieved chunks with similarity scores
-- Streamlit-based interactive interface
+Pipeline: PDF -> chunking -> embeddings -> ChromaDB -> retrieval -> LLM answer -> fact check.
 
----
+## What is in the repo
 
-## Workflow
+| Path | What it is |
+| --- | --- |
+| `app.py` | The Gradio app: upload, question, answer, verification, retrieved chunks |
+| `requirements.txt` | The packages the app needs |
+| `data/GDPR.pdf` | The GDPR document used in the demo |
+| `PolicyPulse_Demo.mp4` | Screen recording of the app answering questions |
+| `notebook/PolicyPulse_GDPR_RAG.ipynb` | The working Colab notebook the app came from |
+| `docs/Project_Documentation.pdf` | Project documentation and team feedback |
+| `docs/PolicyPulse_Presentation.pdf` | Project presentation: problem, architecture, steps, conclusion |
+| `docs/EDPB_Guidelines.pdf` | European Data Protection Board material used as background |
 
-PDF Upload → Text Extraction → Chunking → Embedding → Vector Store → Retrieval → LLM Generation → Fact Checking → Final Answer
-
----
-
-## Tech Stack
-
-- Python
-- Streamlit
-- LangChain
-- HuggingFace Embeddings
-- ChromaDB
-- Groq API (LLaMA 3.3 70B)
-
----
-
-## How It Works
-
-1. The user uploads a GDPR PDF document.
-2. The document is split into smaller chunks.
-3. Each chunk is converted into embeddings and stored in a vector database (ChromaDB).
-4. User queries are processed using semantic search to retrieve relevant chunks.
-5. A language model generates answers strictly based on retrieved context.
-6. A fact-checking layer verifies whether the answer is supported by the source.
-7. The system returns the final response along with verification status and evidence.
-
----
-
-## Installation
+## How to run it
 
 ```bash
-git clone https://github.com/Badr550/PolicyPulse
-cd PolicyPulse
 pip install -r requirements.txt
-streamlit run app/app.py
+export GROQ_API_KEY=your_key_here
+python app.py
+```
+
+`app.py` reads the key from the `GROQ_API_KEY` environment variable. Gradio opens a local page, and also prints a public share link.
+
+## Notes
+
+- Retrieval uses cosine similarity with a 0.5 threshold, not MMR. The chunk filtering and the threshold are in `ask_gdpr_question`.
+- The verification step is a second LLM call, so an answer marked WARNING means the checker did not find full support for it in the retrieved text, not that the answer is wrong.
+
+## Credits
+
+Team project by Rahaf Ehab, Rana Yasser, Mahmoud Khamis Bilal, Ahmed Amr Saleh Khalifa, Hazem Mahmoud Abdelsalam and Badr Ahmed.
+
+A teammate's copy of the same project is at [Haz3m-m7hmoud/PolicyPulse-GDPR-RAG](https://github.com/Haz3m-m7hmoud/PolicyPulse-GDPR-RAG).
